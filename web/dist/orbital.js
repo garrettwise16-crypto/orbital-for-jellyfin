@@ -8703,7 +8703,24 @@ html.orbital-live-single .headerTabs .emby-tab-button[data-index="0"],html.orbit
  let dialog=null,opener=null,generation=0;
  // Jellyfin's player consumes document clicks and keys; route owned controls first.
  window.addEventListener('click',e=>{const b=e.target?.closest?.('.ofx-player-open,.ofx-start-over,.ofx-dialog button');if(!b||b.disabled||typeof b.onclick!=='function')return;e.preventDefault();e.stopImmediatePropagation();b.onclick(e);},true);
- for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{if(!dialog||!e.target?.closest?.('.ofx-dialog'))return;e.stopImmediatePropagation();if(e.key==='Escape'||e.key==='BrowserBack'){e.preventDefault();if(type==='keydown')close();}},true);
+ for (const type of ['keydown','keyup']) window.addEventListener(type, event => {
+  if (!dialog?.contains(event.target)) return;
+  event.stopImmediatePropagation();
+  if (event.key === 'Escape' || event.key === 'BrowserBack') {
+   event.preventDefault();
+   if (type === 'keydown') close();
+   return;
+  }
+  if (!dialog.querySelector('.ofx-presets') || !['ArrowUp','ArrowDown'].includes(event.key)) return;
+  const buttons = Array.from(dialog.querySelectorAll('button:not(:disabled)'));
+  const position = buttons.indexOf(document.activeElement);
+  if (position < 0) return;
+  event.preventDefault();
+  if (type === 'keydown') {
+   const next = position + (event.key === 'ArrowDown' ? 1 : -1);
+   buttons[Math.max(0, Math.min(buttons.length - 1, next))].focus();
+  }
+ }, true);
  function close(){generation++;if(dialog){dialog.close();dialog.remove();dialog=null;}opener?.isConnected&&opener.focus();opener=null;}
  function frame(title,description,from){
   close();opener=from;const box=make('dialog','ofx-dialog');dialog=box;box.setAttribute('aria-label',title);
@@ -8713,8 +8730,20 @@ html.orbital-live-single .headerTabs .emby-tab-button[data-index="0"],html.orbit
  }
  const descriptions=['Recently added · not watched yet','Top-rated titles you have not seen','Unwatched comedies from your library','Real stories and new perspectives','Discover something from 1990–1999'];
  function discovery(from,links){
-  const box=frame('What are you in the mood for?','Choose a starting point. You can refine the results next.',from),list=make('div','ofx-presets');
-  links.forEach((link,i)=>{const b=button('',()=>{const href=link.href;close();location.href=href;},'ofx-preset');b.append(make('span','ofx-number',String(i+1).padStart(2,'0')));const text=make('span');text.append(make('strong','',link.textContent),make('small','',descriptions[i]||''));b.append(text,make('span','ofx-arrow','›'));list.append(b);});box.append(list,make('p','ofx-foot','Back to close · Select to explore'));list.querySelector('button')?.focus();
+  const box = frame('What are you in the mood for?', '', from);
+  const list = make('div','ofx-presets');
+  links.forEach((link, index) => {
+   const choice = button('', () => { close(); location.href = link.href; }, 'ofx-preset');
+   const text = make('span');
+   text.append(make('strong','',link.textContent));
+   if (descriptions[index]) text.append(make('small','',descriptions[index]));
+   const arrow = make('span','ofx-arrow','›');
+   arrow.setAttribute('aria-hidden','true');
+   choice.append(text, arrow);
+   list.append(choice);
+  });
+  box.append(list);
+  list.querySelector('button')?.focus();
  }
  function binding(){
   const api=window.ApiClient,m=window.TelevisionPlayerBridge?.manager;if(!api||!m)return null;
@@ -8779,7 +8808,7 @@ html.orbital-live-single .headerTabs .emby-tab-button[data-index="0"],html.orbit
   if(seekBy(e.key==='ArrowLeft'?-10:10)){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  function update(){
-  for(const section of document.querySelectorAll('.oe-discover:not([data-ofx])')){const bar=section.querySelector('.oe-bar'),links=bar?[...bar.querySelectorAll('a')]:[];if(!links.length)continue;section.dataset.ofx='true';const open=button('Find your next watch',()=>discovery(open,links),'ob5-button ofx-discover-open');bar.replaceChildren(open);}
+  for(const section of document.querySelectorAll('.oe-discover:not([data-ofx])')){const bar=section.querySelector('.oe-bar'),links=bar?[...bar.querySelectorAll('a')]:[];if(!links.length)continue;section.dataset.ofx='true';const open=button('Browse by mood',()=>discovery(open,links),'ob5-button ofx-discover-open');open.setAttribute('aria-haspopup','dialog');bar.replaceChildren(open);}
   const owner=binding();document.querySelectorAll('.ofx-player-open').forEach(b=>{if(!owner)b.remove();});
   const bottom=document.querySelector('.videoOsdBottom');const playable=localVideo();document.querySelectorAll('.ofx-start-over').forEach(b=>{if(!playable)b.remove();});if(playable&&bottom&&!bottom.querySelector('.ofx-start-over'))bottom.append(button('Start from beginning',startOver,'ofx-button ofx-start-over'));if(owner&&bottom&&!bottom.querySelector('.ofx-player-open')){const open=button('Episodes & seasons',()=>episodes(open),'ofx-button ofx-player-open');bottom.append(open);}
  }
