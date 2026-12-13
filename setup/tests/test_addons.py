@@ -223,7 +223,11 @@ class AddonServiceTests(unittest.TestCase):
                                  {"action": "install", "pending": staged["pending"], "runs_code": True, "terms": "Example Data Co"})
         self.assertEqual((status, body["installed"]["author"]), (200, "A Community Member"))
         import sources
-        with mock.patch.object(sources, "local_day", return_value="2026-10-23"):
+        # Use the fixture's game day for both the source and the API's date window.
+        instant = self.service.datetime(2026, 10, 23, 19, 30, tzinfo=self.service.core.ZONE)
+        with mock.patch.object(sources, "local_day", return_value="2026-10-23"), \
+                mock.patch.object(self.service, "datetime", wraps=self.service.datetime) as clock:
+            clock.now.side_effect = lambda tz=None: instant.astimezone(tz)
             status, board = self.call("/sports/api/events?date=2026-10-23")
             self.assertEqual(status, 200, board)
             game = board["events"][0]
