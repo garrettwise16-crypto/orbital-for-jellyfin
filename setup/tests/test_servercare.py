@@ -5,6 +5,28 @@ from fpmigrate import servercare as c
 from fpmigrate.engine import Engine
 from fpmigrate.webui import Job
 class CareTests(unittest.TestCase):
+ def test_setup_update_uses_numeric_versions_and_the_matching_asset(self):
+  import io, json
+  def release(version, **changes):
+   tag='setup-v'+version
+   return dict({'tag_name':tag,'html_url':'https://github.com/garrettwise16-crypto/orbital-for-jellyfin/releases/tag/'+tag,
+                'assets':[{'name':'OrbitalSetup.exe','digest':'checksum-'+version}]}, **changes)
+  def check(*rows):
+   with patch('urllib.request.urlopen',return_value=io.BytesIO(json.dumps(rows).encode())):
+    return c.check_release()
+  old=release('0.2.0-preview.9')
+  latest=release('0.2.0-preview.16')
+  ignored=[release('0.3.0',draft=True),release('0.4.0',assets=[]),release('0.5.0',html_url=old['html_url']),
+           release('0.6.0',html_url='https://example.org/releases/tag/setup-v0.6.0'),
+           release('0.7.0',tag_name='native-v0.7.0'),release('0.8.0-preview.bad')]
+  for rows in ([old,latest,*ignored],[*ignored,latest,old]):
+   result=check(*rows)
+   self.assertEqual(result['tag'],latest['tag_name'])
+   self.assertEqual(result['url'],latest['html_url'])
+   self.assertEqual(result['sha256'],'checksum-0.2.0-preview.16')
+  self.assertEqual(check(latest,release('0.2.0'))['tag'],'setup-v0.2.0')
+  self.assertEqual(check(release('0.2.0'),release('0.2.1-preview.1'))['tag'],'setup-v0.2.1-preview.1')
+  with self.assertRaises(RuntimeError):check(*ignored)
  def test_timeline_survives_restart_and_is_bounded(self):
   with tempfile.TemporaryDirectory() as tmp:
    path=Path(tmp)/'events.json';job=Job(path)

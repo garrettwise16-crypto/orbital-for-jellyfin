@@ -108,10 +108,23 @@ def check_release():
     from urllib.request import Request,urlopen
     url='https://api.github.com/repos/garrettwise16-crypto/orbital-for-jellyfin/releases?per_page=30'
     with urlopen(Request(url,headers={'User-Agent':'Orbital-Setup','Accept':'application/vnd.github+json'}),timeout=15) as response:rows=json.load(response)
+    # GitHub can return an older preview before a newer one.
+    candidates = {}
     for row in rows:
-        if row.get('draft') or not str(row.get('tag_name','')).startswith('setup-v'):continue
-        asset=next((a for a in row.get('assets',[]) if a.get('name')=='OrbitalSetup.exe'),None)
-        link=row.get('html_url','')
-        if asset and link.startswith('https://github.com/garrettwise16-crypto/orbital-for-jellyfin/releases/tag/'):
-            return {'tag':row['tag_name'],'url':link,'sha256':asset.get('digest'), 'message':'Published setup preview found. Review its release notes and checksum before downloading. This executable is unsigned; this check does not install or upgrade Jellyfin.'}
-    raise RuntimeError('No published setup download was found. Your installation was not changed.')
+        tag = str(row.get('tag_name', ''))
+        match = re.fullmatch(r'setup-v([0-9]+)\.([0-9]+)\.([0-9]+)(?:-preview\.([0-9]+))?', tag)
+        if row.get('draft') or not match:
+            continue
+        link = 'https://github.com/garrettwise16-crypto/orbital-for-jellyfin/releases/tag/' + tag
+        asset = next((a for a in row.get('assets', []) if a.get('name') == 'OrbitalSetup.exe'), None)
+        if row.get('html_url') != link or not asset:
+            continue
+        major, minor, patch, preview = match.groups()
+        version = (int(major), int(minor), int(patch), preview is None, int(preview or 0))
+        candidates[version] = (tag, link, asset.get('digest'))
+    if not candidates:
+        raise RuntimeError('No published setup download was found. Your installation was not changed.')
+    tag, link, digest = candidates[max(candidates)]
+    return {'tag': tag, 'url': link, 'sha256': digest,
+            'message': 'Published setup found. Review its release notes and checksum before downloading. '
+                       'This executable is unsigned. This check does not install or upgrade Jellyfin.'}
