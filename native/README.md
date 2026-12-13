@@ -1,6 +1,6 @@
 # Orbital Phone and TV previews
 
-Download [TV304](https://github.com/garrettwise16-crypto/orbital-for-jellyfin/releases/tag/native-v2026.10.28-preview.1) or [Phone80](https://github.com/garrettwise16-crypto/orbital-for-jellyfin/releases/tag/native-v2026.10.27-preview.5). Install the signed APK, then enter your Jellyfin server address and sign in. These apps have their own public package identity and update channel.
+Download [TV305](https://github.com/garrettwise16-crypto/orbital-for-jellyfin/releases/tag/native-v2026.12.12-preview.1) or [Phone80](https://github.com/garrettwise16-crypto/orbital-for-jellyfin/releases/tag/native-v2026.10.27-preview.5). Install the signed APK, then enter your Jellyfin server address and sign in. These apps have their own public package identity and update channel.
 
 Use Orbital Setup on the server to add the web interface, Sports and optional integrations. The Phone app uses your server's web interface alongside its native player. TV has its own native interface. Episode and season selection, start from beginning, short seeking, channels, Sports and free estimated trackers are included. Only the services/data you connect are available. Paid picture alignment and feed-trust implementations are excluded.
 
@@ -8,9 +8,13 @@ Every APK is accompanied by its complete corresponding source archive, including
 
 ## Validation limits
 
-Phone80: 549 tests in 50 suites. TV304: 1,523 tests in 193 suites. Both builds used frozen sources and passed full source/APK privacy checks. TV304 stacks full pitcher/batter names, places pitch and result captions inside the animation surface below home plate, preserves speed units beside wrapping pitch names, and applies the edge/near-miss close-up rule. A single pitch no longer creates a duplicate history chip.
+Larger text and remote navigation during setup. Check for updates before sign-in and discover new releases while browsing or after playback.
 
-The same layout was observed in household Shield playback, but this exact public TV304 APK has not yet received physical Shield acceptance. The long fastball label and full-game timing remain open checks. Earlier public TV previews covered installation, Sports navigation and episode/season journeys against an independent Jellyfin 12.4 server. S24 checks covered native playback, channel selection and the landscape episode drawer; stock Jellyfin playback and Live TV also worked. These are bounded journeys, not all-screen-size or complete-game acceptance.
+Install over the public TV preview to keep your account and settings. Android may ask for permission or confirmation. On older versions, use the manual update check or install the signed APK from the TV305 release. Connect your own Jellyfin server and data sources.
+
+1,525 automated tests passed in 193 suites. This preview includes the corresponding GPL source and checksums. The APK and source passed the public distribution checks. Tested on an Android TV emulator. Physical TV and projector behavior remains unverified. Phone80 continues on its own update channel.
+
+Phone80 passed 549 tests in 50 suites. Both apps keep the public signing identity. The TV build retains the TV304 baseball layout and pitch captions. Long-label and full-game timing acceptance remain open.
 
 The 5–8-second live-switching target has not been established. Fold layouts and complete live-game tracker acceptance remain separate work. This is a preview, not a claim of completed cross-client acceptance. Paid picture alignment and feed-trust implementations are intentionally excluded.
 
